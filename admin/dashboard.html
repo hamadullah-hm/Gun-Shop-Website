@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard — Zain Sons Arms</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="./css/dashboard.css" />
+  </head>
+  <body>
+    <div class="dashboard-layout">
+      <!-- Sidebar Overlay (Mobile) -->
+      <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar" aria-label="Dashboard Navigation">
+        <div class="sidebar-brand">
+          <img
+            src="./images/website-logo.png"
+            alt="Zain Sons Arms Logo"
+            class="brand-logo"
+          />
+          <span class="brand-subtitle">Admin Portal</span>
+        </div>
+
+        <nav class="sidebar-nav">
+          <ul>
+            <li>
+              <button
+                type="button"
+                class="nav-item active"
+                data-section="overview"
+              >
+                <i class="fa-solid fa-table-columns"></i>
+                <span>Overview</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-section="messages">
+                <i class="fa-solid fa-envelope"></i>
+                <span>Contact Messages</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-section="inventory">
+                <i class="fa-solid fa-boxes-stacked"></i>
+                <span>Inventory Records</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-section="expenses">
+                <i class="fa-solid fa-receipt"></i>
+                <span>Expenses</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-section="reports">
+                <i class="fa-solid fa-file-lines"></i>
+                <span>Reports</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-section="compliance">
+                <i class="fa-solid fa-folder-open"></i>
+                <span>Compliance Documents</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-section="activity">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Activity Logs</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-section="settings">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-profile">
+            <div class="profile-avatar">
+              <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div class="profile-meta">
+              <span class="profile-name">Administrator</span>
+              <span class="profile-role">UI Preview Mode</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="logout-btn"
+            id="logout-btn"
+            data-ui-notice="Authentication is not connected yet."
+          >
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Area -->
+      <div class="main-wrapper">
+        <!-- Top Header -->
+        <header class="top-header">
+          <div class="header-left">
+            <button
+              type="button"
+              class="sidebar-toggle"
+              id="sidebar-toggle"
+              aria-label="Open navigation menu"
+            >
+              <i class="fa-solid fa-bars"></i>
+            </button>
+            <h1 class="page-title" id="page-title">Overview</h1>
+          </div>
+
+          <div class="header-right">
+            <div class="header-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input
+                type="search"
+                placeholder="Search records..."
+                aria-label="Search records (UI only)"
+              />
+            </div>
+
+            <div class="notification-wrap">
+              <button
+                type="button"
+                class="icon-btn"
+                id="notif-btn"
+                aria-label="Notifications"
+                aria-expanded="false"
+              >
+                <i class="fa-regular fa-bell"></i>
+              </button>
+              <div class="notif-dropdown" id="notif-dropdown">
+                <div class="notif-header">Notifications</div>
+                <div class="notif-empty">
+                  <i class="fa-regular fa-bell-slash"></i>
+                  <p>No notifications yet.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="header-profile">
+              <div class="profile-avatar small">
+                <i class="fa-solid fa-user"></i>
+              </div>
+              <span class="header-profile-label">Admin</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+          <!-- 1. Overview Section -->
+          <section id="section-overview" class="view-section active">
+            <div class="phase-banner">
+              <i class="fa-solid fa-circle-info"></i>
+              <span
+                >Frontend UI Ready — Database and authentication will be
+                connected in the next phase.</span
+              >
+            </div>
+
+            <div class="summary-grid">
+              <div class="summary-card">
+                <div class="summary-card-top">
+                  <span class="summary-label">Total Contact Messages</span>
+                  <div class="summary-icon">
+                    <i class="fa-solid fa-envelope"></i>
+                  </div>
+                </div>
+                <div class="summary-value">0</div>
+                <div class="summary-hint">Awaiting database connection</div>
+              </div>
+
+              <div class="summary-card">
+                <div class="summary-card-top">
+                  <span class="summary-label">Unread Messages</span>
+                  <div class="summary-icon">
+                    <i class="fa-solid fa-envelope-open-text"></i>
+                  </div>
+                </div>
+                <div class="summary-value">0</div>
+                <div class="summary-hint">Awaiting database connection</div>
+              </div>
+
+              <div class="summary-card">
+                <div class="summary-card-top">
+                  <span class="summary-label">Inventory Records</span>
+                  <div class="summary-icon">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                  </div>
+                </div>
+                <div class="summary-value" id="overview-inventory-count">0</div>
+                <div class="summary-hint">Awaiting database connection</div>
+              </div>
+
+              <div class="summary-card">
+                <div class="summary-card-top">
+                  <span class="summary-label">Recorded Expenses</span>
+                  <div class="summary-icon">
+                    <i class="fa-solid fa-receipt"></i>
+                  </div>
+                </div>
+                <div class="summary-value">—</div>
+                <div class="summary-hint">Awaiting database connection</div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Recent Activity</h2>
+              </div>
+              <div class="empty-state">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <h3>No recent activity yet</h3>
+                <p>
+                  Administrator actions and database updates will appear here
+                  once the backend is connected.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Contact Messages Section -->
+          <section id="section-messages" class="view-section">
+            <div class="panel">
+              <div class="panel-header panel-header-wrap">
+                <div>
+                  <h2>Contact Messages</h2>
+                  <p class="panel-subtitle">
+                    Customer inquiries submitted from the public contact form.
+                  </p>
+                </div>
+                <div class="filter-pills" role="group" aria-label="Message filters">
+                  <button type="button" class="filter-pill active">All</button>
+                  <button type="button" class="filter-pill">New</button>
+                  <button type="button" class="filter-pill">Read</button>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Date Received</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="5" class="table-empty-cell">
+                        <div class="empty-state compact">
+                          <i class="fa-regular fa-envelope"></i>
+                          <h3>No contact messages yet.</h3>
+                          <p>
+                            Messages submitted via the website contact form will
+                            be listed here once connected to the database.
+                          </p>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Inventory Records Section -->
+          <section id="section-inventory" class="view-section">
+            <!-- General Inventory Summaries & Low-Stock Indicators -->
+            <div class="summary-grid inventory-summary-grid">
+              <div class="summary-card">
+                <div class="summary-card-top">
+                  <span class="summary-label">Total Records</span>
+                  <div class="summary-icon">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                  </div>
+                </div>
+                <div class="summary-value" id="inv-total-count">0</div>
+                <div class="summary-hint">Internal documentation entries</div>
+              </div>
+
+              <div class="summary-card">
+                <div class="summary-card-top">
+                  <span class="summary-label">Available</span>
+                  <div class="summary-icon">
+                    <i class="fa-solid fa-circle-check"></i>
+                  </div>
+                </div>
+                <div class="summary-value" id="inv-available-count">0</div>
+                <div class="summary-hint">Active documented items</div>
+              </div>
+
+              <div class="summary-card">
+                <div class="summary-card-top">
+                  <span class="summary-label">Low Stock Indicators</span>
+                  <div class="summary-icon summary-icon-warn">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                  </div>
+                </div>
+                <div class="summary-value" id="inv-lowstock-count">0</div>
+                <div class="summary-hint">Quantity 1–3 units</div>
+              </div>
+
+              <div class="summary-card">
+                <div class="summary-card-top">
+                  <span class="summary-label">Pending / Out of Stock</span>
+                  <div class="summary-icon">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                  </div>
+                </div>
+                <div class="summary-value" id="inv-attention-count">0</div>
+                <div class="summary-hint">Verification or restock needed</div>
+              </div>
+            </div>
+
+            <!-- Inventory Records Table Panel -->
+            <div class="panel">
+              <div class="panel-header panel-header-wrap">
+                <div>
+                  <h2>Internal Inventory Records</h2>
+                  <p class="panel-subtitle">
+                    Authorized internal business documentation and status
+                    tracking (UI preview — no database connected).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="primary-btn"
+                  id="open-inventory-modal"
+                >
+                  <i class="fa-solid fa-plus"></i>
+                  <span>Add Record</span>
+                </button>
+              </div>
+
+              <div
+                class="filter-pills inv-filter-bar"
+                role="group"
+                aria-label="Filter inventory by status"
+              >
+                <button
+                  type="button"
+                  class="inv-filter-pill active"
+                  data-inv-filter="All"
+                >
+                  All
+                </button>
+                <button
+                  type="button"
+                  class="inv-filter-pill"
+                  data-inv-filter="Available"
+                >
+                  Available
+                </button>
+                <button
+                  type="button"
+                  class="inv-filter-pill"
+                  data-inv-filter="Out of Stock"
+                >
+                  Out of Stock
+                </button>
+                <button
+                  type="button"
+                  class="inv-filter-pill"
+                  data-inv-filter="Pending Verification"
+                >
+                  Pending Verification
+                </button>
+                <button
+                  type="button"
+                  class="inv-filter-pill"
+                  data-inv-filter="Archived"
+                >
+                  Archived
+                </button>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Record ID</th>
+                      <th>Item / Model Reference</th>
+                      <th>Serial / Lot Reference</th>
+                      <th>Category</th>
+                      <th>Qty</th>
+                      <th>Status</th>
+                      <th>Date Logged</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inventory-table-body">
+                    <tr>
+                      <td colspan="8" class="table-empty-cell">
+                        <div class="empty-state compact">
+                          <i class="fa-solid fa-boxes-stacked"></i>
+                          <h3>No inventory records yet.</h3>
+                          <p>
+                            Click "Add Record" to preview internal documentation
+                            or connect the backend database in the next phase.
+                          </p>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Status History & Administrator Activity Logs -->
+            <div class="inventory-subgrid">
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>Status History</h2>
+                    <p class="panel-subtitle">
+                      Recent status transitions for documented records.
+                    </p>
+                  </div>
+                </div>
+                <div id="inventory-history-list" class="log-list">
+                  <div class="empty-state compact">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <h3>No status history yet.</h3>
+                    <p>
+                      Status updates (Available, Out of Stock, Pending
+                      Verification, Archived) will be tracked here.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>Administrator Activity Logs</h2>
+                    <p class="panel-subtitle">
+                      Audit trail of inventory record additions and edits.
+                    </p>
+                  </div>
+                </div>
+                <div id="inventory-activity-list" class="log-list">
+                  <div class="empty-state compact">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <h3>No administrator activity yet.</h3>
+                    <p>
+                      Record creation and metadata edits will appear here.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Expenses Section -->
+          <section id="section-expenses" class="view-section">
+            <div class="panel">
+              <div class="panel-header panel-header-wrap">
+                <div>
+                  <h2>Expenses</h2>
+                  <p class="panel-subtitle">
+                    Track and review recorded business expenses.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="primary-btn"
+                  id="open-expense-modal"
+                >
+                  <i class="fa-solid fa-plus"></i>
+                  <span>Add Expense</span>
+                </button>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Category</th>
+                      <th>Date</th>
+                      <th>Description</th>
+                      <th>Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="4" class="table-empty-cell">
+                        <div class="empty-state compact">
+                          <i class="fa-solid fa-receipt"></i>
+                          <h3>No expenses recorded yet.</h3>
+                          <p>
+                            Recorded business expenses will appear here once
+                            connected to the database.
+                          </p>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. Reports Section -->
+          <section id="section-reports" class="view-section">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Reports</h2>
+                  <p class="panel-subtitle">
+                    Database-driven business summaries will be generated here in
+                    a future phase.
+                  </p>
+                </div>
+              </div>
+
+              <div class="reports-grid">
+                <div class="report-card">
+                  <div class="report-icon">
+                    <i class="fa-solid fa-envelope-open"></i>
+                  </div>
+                  <h3>Inquiries Summary</h3>
+                  <p>
+                    Overview of contact form volume and response status once
+                    database records are available.
+                  </p>
+                  <span class="status-badge">Pending Backend</span>
+                </div>
+
+                <div class="report-card">
+                  <div class="report-icon">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                  </div>
+                  <h3>Inventory Documentation Summary</h3>
+                  <p>
+                    Administrative summary of logged inventory documentation
+                    records.
+                  </p>
+                  <span class="status-badge">Pending Backend</span>
+                </div>
+
+                <div class="report-card">
+                  <div class="report-icon">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                  </div>
+                  <h3>Expense Summary</h3>
+                  <p>
+                    Category-based business expense totals calculated from real
+                    database entries.
+                  </p>
+                  <span class="status-badge">Pending Backend</span>
+                </div>
+
+                <div class="report-card">
+                  <div class="report-icon">
+                    <i class="fa-solid fa-folder-tree"></i>
+                  </div>
+                  <h3>Compliance Records Summary</h3>
+                  <p>
+                    Status overview of uploaded internal compliance documents.
+                  </p>
+                  <span class="status-badge">Pending Backend</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 6. Compliance Documents Section -->
+          <section id="section-compliance" class="view-section">
+            <div class="panel">
+              <div class="panel-header panel-header-wrap">
+                <div>
+                  <h2>Compliance Documents</h2>
+                  <p class="panel-subtitle">
+                    Document management for authorized business compliance
+                    records.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="primary-btn"
+                  data-ui-notice="Document upload storage will be connected in a future phase."
+                >
+                  <i class="fa-solid fa-upload"></i>
+                  <span>Upload Document</span>
+                </button>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Document Name</th>
+                      <th>Document Category</th>
+                      <th>Upload Date</th>
+                      <th>Document Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="4" class="table-empty-cell">
+                        <div class="empty-state compact">
+                          <i class="fa-solid fa-folder-open"></i>
+                          <h3>No compliance documents uploaded yet.</h3>
+                          <p>
+                            Uploaded business compliance records will be listed
+                            here once storage is connected.
+                          </p>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- 7. Activity Logs Section -->
+          <section id="section-activity" class="view-section">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Activity Logs</h2>
+                  <p class="panel-subtitle">
+                    Audit trail of administrator actions across the dashboard.
+                  </p>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>Administrator</th>
+                      <th>Action</th>
+                      <th>Module</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="4" class="table-empty-cell">
+                        <div class="empty-state compact">
+                          <i class="fa-solid fa-clock-rotate-left"></i>
+                          <h3>No activity logs yet.</h3>
+                          <p>
+                            Activity tracking is not implemented yet and will be
+                            enabled with backend integration.
+                          </p>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- 8. Settings Section -->
+          <section id="section-settings" class="view-section">
+            <div class="settings-grid">
+              <!-- Admin Profile -->
+              <div class="panel">
+                <div class="panel-header">
+                  <h2>Admin Profile</h2>
+                </div>
+                <form class="settings-form" data-ui-form>
+                  <div class="form-group">
+                    <label for="setting-name">Administrator Name</label>
+                    <input
+                      type="text"
+                      id="setting-name"
+                      placeholder="Enter administrator name"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="setting-email">Admin Email</label>
+                    <input
+                      type="email"
+                      id="setting-email"
+                      placeholder="Enter admin email address"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="setting-role">Role</label>
+                    <input
+                      type="text"
+                      id="setting-role"
+                      value="Administrator"
+                      readonly
+                    />
+                  </div>
+                  <button type="submit" class="primary-btn">
+                    Save Profile (UI Only)
+                  </button>
+                </form>
+              </div>
+
+              <!-- Account Preferences -->
+              <div class="panel">
+                <div class="panel-header">
+                  <h2>Account Preferences</h2>
+                </div>
+                <form class="settings-form" data-ui-form>
+                  <div class="form-group">
+                    <label for="setting-notif-email"
+                      >Notification Email (Resend)</label
+                    >
+                    <input
+                      type="email"
+                      id="setting-notif-email"
+                      placeholder="Email for contact message alerts"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="setting-timezone">Timezone</label>
+                    <select id="setting-timezone">
+                      <option value="Asia/Karachi">
+                        Pakistan Standard Time (PKT)
+                      </option>
+                      <option value="UTC">UTC</option>
+                    </select>
+                  </div>
+                  <label class="checkbox-row">
+                    <input type="checkbox" checked />
+                    <span>Email alerts for new contact messages</span>
+                  </label>
+                  <button type="submit" class="primary-btn">
+                    Save Preferences (UI Only)
+                  </button>
+                </form>
+              </div>
+
+              <!-- Security Settings -->
+              <div class="panel settings-full">
+                <div class="panel-header">
+                  <div>
+                    <h2>Security Settings</h2>
+                    <p class="panel-subtitle">
+                      Authentication and password management will be enabled
+                      when Supabase Auth is connected.
+                    </p>
+                  </div>
+                </div>
+                <form class="settings-form security-grid" data-ui-form>
+                  <div class="form-group">
+                    <label for="sec-current">Current Password</label>
+                    <input
+                      type="password"
+                      id="sec-current"
+                      placeholder="Disabled in UI preview"
+                      disabled
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="sec-new">New Password</label>
+                    <input
+                      type="password"
+                      id="sec-new"
+                      placeholder="Disabled in UI preview"
+                      disabled
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="sec-confirm">Confirm New Password</label>
+                    <input
+                      type="password"
+                      id="sec-confirm"
+                      placeholder="Disabled in UI preview"
+                      disabled
+                    />
+                  </div>
+                  <div class="security-actions">
+                    <button type="submit" class="secondary-btn" disabled>
+                      Update Password (Backend Pending)
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Add / Edit Inventory Record Modal (UI Only) -->
+    <div
+      class="modal"
+      id="inventory-modal"
+      aria-hidden="true"
+      role="dialog"
+      aria-labelledby="inventory-modal-title"
+    >
+      <div class="modal-box modal-box-wide">
+        <div class="modal-header">
+          <h3 id="inventory-modal-title">Add Inventory Record</h3>
+          <button
+            type="button"
+            class="modal-close"
+            id="close-inventory-modal"
+            aria-label="Close modal"
+          >
+            &times;
+          </button>
+        </div>
+        <form id="inventory-form" class="settings-form">
+          <input type="hidden" id="inv-edit-index" value="" />
+          <div class="modal-form-grid">
+            <div class="form-group">
+              <label for="inv-record-id">Record ID</label>
+              <input
+                type="text"
+                id="inv-record-id"
+                placeholder="e.g., INV-001"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="inv-category">Category</label>
+              <select id="inv-category" required>
+                <option value="">Select category</option>
+                <option value="Handguns">Handguns</option>
+                <option value="Rifles">Rifles</option>
+                <option value="Shotguns">Shotguns</option>
+                <option value="Ammunition">Ammunition</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="inv-item-name">Item / Model Reference</label>
+              <input
+                type="text"
+                id="inv-item-name"
+                placeholder="Enter model or item name"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="inv-serial">Serial / Lot Reference</label>
+              <input
+                type="text"
+                id="inv-serial"
+                placeholder="Enter serial or lot reference"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="inv-qty">Quantity</label>
+              <input
+                type="number"
+                id="inv-qty"
+                min="0"
+                step="1"
+                value="0"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="inv-status">Record Status</label>
+              <select id="inv-status" required>
+                <option value="Available">Available</option>
+                <option value="Pending Verification">
+                  Pending Verification
+                </option>
+                <option value="Out of Stock">Out of Stock</option>
+                <option value="Archived">Archived</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="inv-notes">Documentation Notes (Optional)</label>
+            <textarea
+              id="inv-notes"
+              rows="3"
+              placeholder="Internal verification or storage notes..."
+            ></textarea>
+          </div>
+          <div class="modal-actions">
+            <button
+              type="button"
+              class="secondary-btn"
+              id="cancel-inventory-modal"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="primary-btn" id="inv-submit-btn">
+              Save Record (UI Preview)
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Add Expense Modal (UI Only) -->
+    <div
+      class="modal"
+      id="expense-modal"
+      aria-hidden="true"
+      role="dialog"
+      aria-labelledby="expense-modal-title"
+    >
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3 id="expense-modal-title">Add Expense</h3>
+          <button
+            type="button"
+            class="modal-close"
+            id="close-expense-modal"
+            aria-label="Close modal"
+          >
+            &times;
+          </button>
+        </div>
+        <form id="expense-form" class="settings-form">
+          <div class="form-group">
+            <label for="exp-category">Expense Category</label>
+            <select id="exp-category" required>
+              <option value="">Select category</option>
+              <option value="Utilities">Utilities</option>
+              <option value="Operations">Operations</option>
+              <option value="Maintenance">Maintenance</option>
+              <option value="Office Supplies">Office Supplies</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="exp-date">Date</label>
+            <input type="date" id="exp-date" required />
+          </div>
+          <div class="form-group">
+            <label for="exp-desc">Description</label>
+            <input
+              type="text"
+              id="exp-desc"
+              placeholder="Brief expense description"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="exp-amount">Amount</label>
+            <input
+              type="number"
+              id="exp-amount"
+              placeholder="0.00"
+              min="0"
+              step="0.01"
+              required
+            />
+          </div>
+          <div class="modal-actions">
+            <button
+              type="button"
+              class="secondary-btn"
+              id="cancel-expense-modal"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="primary-btn">
+              Save Expense (UI Only)
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- UI Notice Toast -->
+    <div class="toast" id="ui-toast" role="status" aria-live="polite"></div>
+
+    <script src="./js/dashboard.js"></script>
+  </body>
+</html>
