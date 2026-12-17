@@ -21,6 +21,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
@@ -29,6 +30,11 @@ body {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.6;
   overflow-x: hidden;
+}
+
+main,
+section {
+  overflow-x: clip;
 }
 
 img {
@@ -1658,6 +1664,28 @@ img {
   .footer-inner {
     flex-direction: column;
   }
+
+  #About-us-preview,
+  #services-section {
+    min-height: auto;
+    padding: 80px 0;
+  }
+}
+
+.main-box > *,
+.boxes-container > *,
+.gallery-grid > *,
+.compliance-grid > *,
+.contact-grid > *,
+.contact-info-card > div:last-child,
+.compliance-item > div:last-child {
+  min-width: 0;
+}
+
+.contact-info-card p,
+.compliance-item p {
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 @media (max-width: 600px) {
@@ -1677,11 +1705,47 @@ img {
   }
 
   .contact-form-card {
-    padding: 24px 20px;
+    padding: 24px 18px;
+  }
+
+  .contact-info-card {
+    padding: 18px 16px;
+    gap: 14px;
   }
 
   .section-header h3::before,
   .section-header h3::after {
-    width: 24px;
+    width: 22px;
+  }
+
+  .back-to-top {
+    right: 16px;
+    bottom: 16px;
+    width: 42px;
+    height: 42px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero-badge {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    gap: 8px;
+  }
+
+  .hero-badge::before,
+  .hero-badge::after,
+  .about-text h3::before,
+  .about-text h3::after,
+  .services-text h3::before,
+  .services-text h3::after,
+  .section-header h3::before,
+  .section-header h3::after {
+    width: 16px;
+  }
+
+  .footer-links-col ul {
+    grid-template-columns: 1fr;
   }
 }

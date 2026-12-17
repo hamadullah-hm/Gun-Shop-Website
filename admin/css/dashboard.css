@@ -21,6 +21,7 @@
   box-sizing: border-box;
 }
 
+html,
 body {
   background-color: var(--bg-main);
   color: var(--text-main);
@@ -482,6 +483,8 @@ body {
   border-radius: var(--radius);
   padding: 24px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .panel-header {
@@ -917,6 +920,8 @@ body {
 .modal-box {
   width: 100%;
   max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius);
@@ -1026,16 +1031,37 @@ body {
   .modal-form-grid {
     grid-template-columns: 1fr;
   }
+
   .top-header {
-    padding: 0 16px;
+    padding: 0 14px;
+  }
+
+  .header-left {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .page-title {
+    font-size: 1.05rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .main-content {
-    padding: 18px 16px;
+    padding: 18px 14px;
   }
 
   .header-search {
     display: none;
+  }
+
+  .header-profile-label {
+    display: none;
+  }
+
+  .notif-dropdown {
+    width: min(260px, calc(100vw - 28px));
   }
 
   .summary-grid {
@@ -1043,6 +1069,15 @@ body {
   }
 
   .panel {
-    padding: 18px 16px;
+    padding: 18px 14px;
+  }
+
+  .modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .modal-actions button {
+    width: 100%;
+    justify-content: center;
   }
 }
