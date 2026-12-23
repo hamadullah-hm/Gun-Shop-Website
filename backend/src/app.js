@@ -25,7 +25,9 @@ app.use(helmet());
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || env.allowedOrigins.includes(origin)) {
+      const allowLocalFile =
+        env.nodeEnv === "development" && origin === "null";
+      if (!origin || allowLocalFile || env.allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
       const corsError = new Error("Origin not allowed by CORS policy");
