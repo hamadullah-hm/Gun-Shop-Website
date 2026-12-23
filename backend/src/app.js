@@ -21,24 +21,32 @@ const app = express();
 // Security headers
 app.use(helmet());
 
-// Restricted CORS
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      const allowLocalFile =
-        env.nodeEnv === "development" && origin === "null";
-      if (!origin || allowLocalFile || env.allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      const corsError = new Error("Origin not allowed by CORS policy");
-      corsError.statusCode = 403;
-      return callback(corsError);
-    },
-    methods: ["GET", "POST", "PATCH", "PUT", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-    credentials: true,
-  })
-);
+// Restricted CORS (must execute before API routes)
+const corsOptions = {
+  origin: (origin, callback) => {
+    const normalizedOrigin =
+      typeof origin === "string" ? origin.replace(/\/+$/, "") : origin;
+    const allowLocalFile =
+      env.nodeEnv !== "production" && normalizedOrigin === "null";
+
+    if (
+      !normalizedOrigin ||
+      allowLocalFile ||
+      env.allowedOrigins.includes(normalizedOrigin)
+    ) {
+      return callback(null, true);
+    }
+    const corsError = new Error("Origin not allowed by CORS policy");
+    corsError.statusCode = 403;
+    return callback(corsError);
+  },
+  methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true,
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 
 // Body parsing with conservative size limit
 app.use(express.json({ limit: "100kb" }));
