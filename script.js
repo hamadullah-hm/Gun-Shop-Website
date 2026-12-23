@@ -112,7 +112,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Escape") closeModal();
   });
 
-  const API_BASE_URL = window.ZSA_API_BASE || "http://localhost:5000/api";
+  const isLocalHost =
+    window.location.protocol === "file:" ||
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+
+  const API_BASE_URL =
+    window.ZSA_API_BASE ||
+    (isLocalHost
+      ? "http://localhost:5000/api"
+      : "https://backend-theta-eight-18.vercel.app/api");
 
   adminForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
