@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.ZSA_API_BASE ||
     (isLocalHost
       ? "http://localhost:5000/api"
-      : "https://backend-qgxho1hme-hamadullah-hms-projects.vercel.app/api");
+      : "https://backend-theta-eight-18.vercel.app/api");
   const authToken = sessionStorage.getItem("zsa_admin_token");
   const adminEmail = sessionStorage.getItem("zsa_admin_email") || "Administrator";
 
