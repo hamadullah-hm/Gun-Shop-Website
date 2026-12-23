@@ -112,26 +112,91 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Escape") closeModal();
   });
 
-  adminForm?.addEventListener("submit", (e) => {
+  const API_BASE_URL = window.ZSA_API_BASE || "http://localhost:5000/api";
+
+  adminForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const emailInput = document.getElementById("admin-user");
-    const passInput = document.getElementById("admin-pass");
-    if (emailInput?.value.trim() && passInput?.value.trim()) {
+    const email = document.getElementById("admin-user")?.value.trim() || "";
+    const password = document.getElementById("admin-pass")?.value || "";
+
+    if (!email || !password) return;
+
+    if (adminStatus) {
+      adminStatus.textContent = "Signing in...";
+    }
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/admin/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        if (adminStatus) {
+          adminStatus.textContent =
+            result.message || "Invalid email or password.";
+        }
+        return;
+      }
+
+      sessionStorage.setItem("zsa_admin_token", result.data.accessToken);
+      sessionStorage.setItem("zsa_admin_email", result.data.user.email || email);
       window.location.href = "./admin/dashboard.html";
+    } catch {
+      if (adminStatus) {
+        adminStatus.textContent =
+          "Unable to reach backend server. Ensure the backend is running.";
+      }
     }
   });
 
-  /* ================= CONTACT FORM FEEDBACK ================= */
+  /* ================= CONTACT FORM SUBMISSION ================= */
   const contactForm = document.getElementById("contact-form");
   const formStatus = document.getElementById("form-status");
 
-  contactForm?.addEventListener("submit", (e) => {
+  contactForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const name = document.getElementById("name")?.value.trim() || "";
+    const email = document.getElementById("email")?.value.trim() || "";
+    const subject = document.getElementById("subject")?.value.trim() || "";
+    const message = document.getElementById("message")?.value.trim() || "";
+
     if (formStatus) {
-      formStatus.textContent =
-        "Thank you! Your message has been received. Our team will get back to you shortly.";
+      formStatus.textContent = "Sending message...";
     }
-    contactForm.reset();
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, subject, message }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        if (formStatus) {
+          formStatus.textContent =
+            result.message || "Failed to send message. Please try again.";
+        }
+        return;
+      }
+
+      if (formStatus) {
+        formStatus.textContent =
+          result.message ||
+          "Thank you! Your message has been received. Our team will get back to you shortly.";
+      }
+      contactForm.reset();
+    } catch {
+      if (formStatus) {
+        formStatus.textContent =
+          "Unable to reach backend server. Please try again later.";
+      }
+    }
   });
 
   /* ================= GSAP & SCROLLTRIGGER ANIMATIONS ================= */
