@@ -44,6 +44,15 @@ app.use(
 app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: false, limit: "100kb" }));
 
+// Root status route
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Zain Sons Arms API is live",
+    health: "/api/health",
+  });
+});
+
 // API Routes
 app.use("/api/health", healthRoutes);
 app.use("/api/contact", contactRoutes);
