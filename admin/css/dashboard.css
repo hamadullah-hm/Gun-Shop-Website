@@ -24,10 +24,34 @@
 html,
 body {
   background-color: var(--bg-main);
+  background-image: radial-gradient(
+    circle at 85% 0%,
+    rgba(197, 164, 109, 0.06) 0%,
+    transparent 45%
+  );
   color: var(--text-main);
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.5;
   overflow-x: hidden;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-sidebar);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(197, 164, 109, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(197, 164, 109, 0.5);
 }
 
 /* ================= LAYOUT ================= */
@@ -43,8 +67,9 @@ body {
   left: 0;
   bottom: 0;
   width: var(--sidebar-width);
-  background-color: var(--bg-sidebar);
+  background: linear-gradient(180deg, #0b1119 0%, #090e15 100%);
   border-right: 1px solid var(--border-subtle);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
   display: flex;
   flex-direction: column;
   z-index: 1000;
@@ -105,7 +130,8 @@ body {
   transition:
     background-color var(--transition),
     color var(--transition),
-    border-color var(--transition);
+    border-color var(--transition),
+    transform var(--transition);
 }
 
 .nav-item i {
@@ -115,13 +141,19 @@ body {
 }
 
 .nav-item:hover {
-  background-color: rgba(28, 41, 56, 0.55);
+  background-color: rgba(28, 41, 56, 0.65);
   color: var(--text-main);
+  transform: translateX(3px);
 }
 
 .nav-item.active {
-  background-color: rgba(197, 164, 109, 0.12);
+  background: linear-gradient(
+    90deg,
+    rgba(197, 164, 109, 0.16) 0%,
+    rgba(197, 164, 109, 0.04) 100%
+  );
   border-color: rgba(197, 164, 109, 0.35);
+  box-shadow: inset 3px 0 0 var(--accent);
   color: var(--accent);
   font-weight: 600;
 }
@@ -607,17 +639,22 @@ body {
 }
 
 .summary-card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius);
-  padding: 20px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  transition: border-color var(--transition), transform var(--transition);
+  position: relative;
+  background: linear-gradient(145deg, #1f2e40 0%, #172331 100%);
+  border: 1px solid rgba(197, 164, 109, 0.16);
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  transition:
+    border-color var(--transition),
+    transform var(--transition),
+    box-shadow var(--transition);
 }
 
 .summary-card:hover {
-  border-color: var(--border-subtle);
-  transform: translateY(-2px);
+  border-color: rgba(197, 164, 109, 0.45);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
 }
 
 .summary-card-top {
@@ -635,21 +672,23 @@ body {
 }
 
 .summary-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   background-color: rgba(197, 164, 109, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(197, 164, 109, 0.22);
   color: var(--accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: 16px;
   flex-shrink: 0;
 }
 
 .summary-value {
-  font-size: 1.75rem;
+  font-size: 1.9rem;
   font-weight: 700;
+  letter-spacing: -0.5px;
   color: var(--text-main);
   margin-bottom: 4px;
 }
@@ -661,11 +700,15 @@ body {
 
 /* ================= PANELS & TABLES ================= */
 .panel {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius);
+  background: linear-gradient(
+    180deg,
+    rgba(28, 41, 56, 0.96) 0%,
+    rgba(22, 33, 46, 0.98) 100%
+  );
+  border: 1px solid rgba(197, 164, 109, 0.15);
+  border-radius: 12px;
   padding: 24px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
   min-width: 0;
   max-width: 100%;
 }
@@ -708,12 +751,21 @@ body {
 
 .data-table th {
   padding: 12px 14px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.7px;
-  color: var(--text-secondary);
-  border-bottom: 1px solid var(--border-soft);
+  letter-spacing: 0.8px;
+  color: var(--accent);
+  background-color: rgba(11, 17, 25, 0.45);
+  border-bottom: 1px solid rgba(197, 164, 109, 0.2);
+}
+
+.data-table tbody tr {
+  transition: background-color var(--transition);
+}
+
+.data-table tbody tr:hover {
+  background-color: rgba(197, 164, 109, 0.04);
 }
 
 .data-table td {
