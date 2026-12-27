@@ -805,49 +805,120 @@
 
               <!-- Security Settings -->
               <div class="panel settings-full">
-                <div class="panel-header">
+                <div class="panel-header panel-header-wrap">
                   <div>
                     <h2>Security Settings</h2>
                     <p class="panel-subtitle">
-                      Authentication and password management will be enabled
-                      when Supabase Auth is connected.
+                      Manage your administrator email address and password
+                      securely via Supabase Auth.
                     </p>
                   </div>
+                  <button
+                    type="button"
+                    class="secondary-btn"
+                    id="refresh-email-btn"
+                  >
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>Refresh Session</span>
+                  </button>
                 </div>
-                <form class="settings-form security-grid" data-ui-form>
-                  <div class="form-group">
-                    <label for="sec-current">Current Password</label>
-                    <input
-                      type="password"
-                      id="sec-current"
-                      placeholder="Disabled in UI preview"
-                      disabled
-                    />
-                  </div>
-                  <div class="form-group">
-                    <label for="sec-new">New Password</label>
-                    <input
-                      type="password"
-                      id="sec-new"
-                      placeholder="Disabled in UI preview"
-                      disabled
-                    />
-                  </div>
-                  <div class="form-group">
-                    <label for="sec-confirm">Confirm New Password</label>
-                    <input
-                      type="password"
-                      id="sec-confirm"
-                      placeholder="Disabled in UI preview"
-                      disabled
-                    />
-                  </div>
-                  <div class="security-actions">
-                    <button type="submit" class="secondary-btn" disabled>
-                      Update Password (Backend Pending)
+
+                <div class="security-sections-grid">
+                  <!-- 1. Change Admin Email -->
+                  <form
+                    class="settings-form security-subcard"
+                    id="change-email-form"
+                  >
+                    <h3 class="security-subtitle">Change Admin Email</h3>
+                    <div class="form-group">
+                      <label for="sec-current-email">Current Email</label>
+                      <input
+                        type="email"
+                        id="sec-current-email"
+                        readonly
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label for="sec-new-email">New Email Address</label>
+                      <input
+                        type="email"
+                        id="sec-new-email"
+                        placeholder="Enter new admin email"
+                        required
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label for="sec-email-password">Current Password</label>
+                      <input
+                        type="password"
+                        id="sec-email-password"
+                        placeholder="Verify your current password"
+                        required
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      class="primary-btn"
+                      id="email-submit-btn"
+                    >
+                      Update Email
                     </button>
-                  </div>
-                </form>
+                    <div
+                      class="security-status"
+                      id="email-change-status"
+                      aria-live="polite"
+                    ></div>
+                  </form>
+
+                  <!-- 2. Change Admin Password -->
+                  <form
+                    class="settings-form security-subcard"
+                    id="change-password-form"
+                  >
+                    <h3 class="security-subtitle">Change Admin Password</h3>
+                    <div class="form-group">
+                      <label for="sec-current">Current Password</label>
+                      <input
+                        type="password"
+                        id="sec-current"
+                        placeholder="Enter current password"
+                        required
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label for="sec-new">New Password</label>
+                      <input
+                        type="password"
+                        id="sec-new"
+                        placeholder="Minimum 8 characters"
+                        minlength="8"
+                        required
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label for="sec-confirm">Confirm New Password</label>
+                      <input
+                        type="password"
+                        id="sec-confirm"
+                        placeholder="Re-enter new password"
+                        minlength="8"
+                        required
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      class="primary-btn"
+                      id="password-submit-btn"
+                    >
+                      Update Password
+                    </button>
+                    <div
+                      class="security-status"
+                      id="password-change-status"
+                      aria-live="polite"
+                    ></div>
+                  </form>
+                </div>
               </div>
             </div>
           </section>

@@ -9,8 +9,8 @@ document.addEventListener("DOMContentLoaded", () => {
     (isLocalHost
       ? "http://localhost:5000/api"
       : "https://backend-theta-eight-18.vercel.app/api");
-  const authToken = sessionStorage.getItem("zsa_admin_token");
-  const adminEmail = sessionStorage.getItem("zsa_admin_email") || "Administrator";
+  let authToken = sessionStorage.getItem("zsa_admin_token");
+  let adminEmail = sessionStorage.getItem("zsa_admin_email") || "Administrator";
 
   if (!authToken) {
     window.location.href = "../index.html";
@@ -1248,8 +1248,177 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  /* ================= SECURITY SETTINGS (EMAIL & PASSWORD) ================= */
+  const secCurrentEmailInput = document.getElementById("sec-current-email");
+  const settingEmailInput = document.getElementById("setting-email");
+  const refreshEmailBtn = document.getElementById("refresh-email-btn");
+
+  const changeEmailForm = document.getElementById("change-email-form");
+  const emailChangeStatus = document.getElementById("email-change-status");
+  const emailSubmitBtn = document.getElementById("email-submit-btn");
+
+  const changePasswordForm = document.getElementById("change-password-form");
+  const passwordChangeStatus = document.getElementById("password-change-status");
+  const passwordSubmitBtn = document.getElementById("password-submit-btn");
+
+  const setSecurityStatus = (el, type, message) => {
+    if (!el) return;
+    el.className = `security-status ${type}`;
+    el.textContent = message;
+  };
+
+  const updateDisplayedAdminEmail = (email) => {
+    if (!email) return;
+    adminEmail = email;
+    sessionStorage.setItem("zsa_admin_email", email);
+    if (profileNameEl) profileNameEl.textContent = email;
+    if (secCurrentEmailInput) secCurrentEmailInput.value = email;
+    if (settingEmailInput) settingEmailInput.value = email;
+  };
+
+  updateDisplayedAdminEmail(adminEmail);
+
+  const syncAdminIdentity = async (showFeedback = false) => {
+    try {
+      const profile = await apiFetch("/admin/me");
+      if (profile?.email) {
+        updateDisplayedAdminEmail(profile.email);
+        if (showFeedback) {
+          setSecurityStatus(
+            emailChangeStatus,
+            "success",
+            `Session refreshed. Current admin email: ${profile.email}`
+          );
+          showToast("Admin session refreshed.");
+        }
+      }
+    } catch (err) {
+      if (showFeedback) {
+        setSecurityStatus(emailChangeStatus, "error", err.message);
+      }
+    }
+  };
+
+  refreshEmailBtn?.addEventListener("click", () => {
+    syncAdminIdentity(true);
+  });
+
+  changeEmailForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const newEmailInput = document.getElementById("sec-new-email");
+    const passwordInput = document.getElementById("sec-email-password");
+    const newEmail = newEmailInput?.value.trim().toLowerCase() || "";
+    const currentPassword = passwordInput?.value || "";
+
+    if (!newEmail || !currentPassword) {
+      setSecurityStatus(
+        emailChangeStatus,
+        "error",
+        "Please enter both the new email address and your current password."
+      );
+      return;
+    }
+
+    if (emailSubmitBtn) emailSubmitBtn.disabled = true;
+    setSecurityStatus(emailChangeStatus, "pending", "Verifying and updating email...");
+
+    try {
+      const result = await apiFetch("/admin/email", {
+        method: "PATCH",
+        body: JSON.stringify({ newEmail, currentPassword }),
+      });
+
+      if (passwordInput) passwordInput.value = "";
+
+      if (result.confirmationRequired) {
+        setSecurityStatus(
+          emailChangeStatus,
+          "pending",
+          `Confirmation email sent for ${
+            result.pendingEmail || newEmail
+          }. Please click the confirmation link in your inbox, then click "Refresh Session" or sign in again.`
+        );
+        showToast("Email confirmation required — check your inbox.");
+      } else {
+        updateDisplayedAdminEmail(result.email || newEmail);
+        if (newEmailInput) newEmailInput.value = "";
+        setSecurityStatus(
+          emailChangeStatus,
+          "success",
+          `Admin email updated to ${result.email || newEmail}.`
+        );
+        showToast("Admin email updated.");
+      }
+
+      loadActivityLogs();
+    } catch (err) {
+      if (passwordInput) passwordInput.value = "";
+      setSecurityStatus(emailChangeStatus, "error", err.message);
+    } finally {
+      if (emailSubmitBtn) emailSubmitBtn.disabled = false;
+    }
+  });
+
+  changePasswordForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const currentPassword = document.getElementById("sec-current")?.value || "";
+    const newPassword = document.getElementById("sec-new")?.value || "";
+    const confirmPassword = document.getElementById("sec-confirm")?.value || "";
+
+    if (newPassword.length < 8) {
+      setSecurityStatus(
+        passwordChangeStatus,
+        "error",
+        "New password must be at least 8 characters long."
+      );
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setSecurityStatus(
+        passwordChangeStatus,
+        "error",
+        "New password and confirmation do not match."
+      );
+      return;
+    }
+
+    if (passwordSubmitBtn) passwordSubmitBtn.disabled = true;
+    setSecurityStatus(passwordChangeStatus, "pending", "Updating password...");
+
+    try {
+      const result = await apiFetch("/admin/password", {
+        method: "PATCH",
+        body: JSON.stringify({
+          currentPassword,
+          newPassword,
+          confirmPassword,
+        }),
+      });
+
+      if (result?.accessToken) {
+        authToken = result.accessToken;
+        sessionStorage.setItem("zsa_admin_token", result.accessToken);
+      }
+
+      changePasswordForm.reset();
+      setSecurityStatus(
+        passwordChangeStatus,
+        "success",
+        "Password updated successfully."
+      );
+      showToast("Admin password updated.");
+      loadActivityLogs();
+    } catch (err) {
+      setSecurityStatus(passwordChangeStatus, "error", err.message);
+    } finally {
+      if (passwordSubmitBtn) passwordSubmitBtn.disabled = false;
+    }
+  });
+
   /* ================= INITIAL DATA LOAD ================= */
   Promise.all([
+    syncAdminIdentity(false),
     loadOverview(),
     loadMessages(),
     loadRecords(),

@@ -54,7 +54,18 @@ const requireSupabase = () => {
   return { supabaseAdmin, supabaseAuth };
 };
 
+const createUserAuthClient = () => {
+  requireSupabase();
+  return createClient(env.supabaseUrl.trim(), env.supabaseAnonKey.trim(), {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+};
+
 module.exports = {
   isSupabaseConfigured,
   requireSupabase,
+  createUserAuthClient,
 };

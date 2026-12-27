@@ -1085,6 +1085,45 @@ body {
   grid-column: 1 / -1;
 }
 
+.security-sections-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.security-subcard {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.security-subtitle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.security-status {
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 20px;
+}
+
+.security-status.success {
+  color: #6fd18b;
+}
+
+.security-status.pending {
+  color: var(--accent);
+}
+
+.security-status.error {
+  color: #f08a8a;
+}
+
 .form-group {
   display: flex;
   flex-direction: column;
@@ -1256,6 +1295,7 @@ body {
 
   .settings-grid,
   .security-grid,
+  .security-sections-grid,
   .reports-grid,
   .inventory-subgrid {
     grid-template-columns: 1fr;
