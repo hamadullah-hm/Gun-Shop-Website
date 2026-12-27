@@ -852,28 +852,351 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  /* ================= REPORTS LOADER ================= */
+  /* ================= REPORTS & ANALYTICS ================= */
+  const repMonthSelect = document.getElementById("rep-filter-month");
+  const repYearSelect = document.getElementById("rep-filter-year");
+  const repYearlySelect = document.getElementById("rep-yearly-select");
+  const repStartDateInput = document.getElementById("rep-start-date");
+  const repEndDateInput = document.getElementById("rep-end-date");
+  const repFilterForm = document.getElementById("report-filter-form");
+  const repClearDatesBtn = document.getElementById("rep-clear-dates-btn");
+  const repLoadingEl = document.getElementById("rep-loading");
+  const repErrorEl = document.getElementById("rep-error");
+  const repPdfBtn = document.getElementById("rep-pdf-btn");
+  const repCsvBtn = document.getElementById("rep-csv-btn");
+  const repPrintBtn = document.getElementById("rep-print-btn");
+
+  let currentReportData = null;
+  const chartInstances = {
+    expenseBar: null,
+    expenseDoughnut: null,
+    inventoryStatus: null,
+    yearlyTrend: null,
+  };
+
+  // Populate year selectors
+  (() => {
+    const now = new Date();
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth() + 1;
+    if (repMonthSelect) repMonthSelect.value = String(curMonth);
+
+    [repYearSelect, repYearlySelect].forEach((sel) => {
+      if (!sel) return;
+      sel.innerHTML = "";
+      for (let y = curYear + 1; y >= 2023; y -= 1) {
+        const opt = document.createElement("option");
+        opt.value = String(y);
+        opt.textContent = String(y);
+        if (y === curYear) opt.selected = true;
+        sel.appendChild(opt);
+      }
+    });
+  })();
+
+  const renderDeltaBadge = (elId, cmp, isCurrency = false) => {
+    const el = document.getElementById(elId);
+    if (!el || !cmp) return;
+
+    const deltaVal = cmp.delta ?? 0;
+    const prefix = deltaVal > 0 ? "+" : "";
+    const formattedDelta = isCurrency
+      ? `${prefix}PKR ${Number(deltaVal).toLocaleString()}`
+      : `${prefix}${deltaVal}`;
+
+    if (cmp.percentChange === null || cmp.percentChange === undefined) {
+      el.className = `delta-badge ${deltaVal > 0 ? "up" : "neutral"}`;
+      el.textContent =
+        deltaVal === 0 ? "No change (0)" : `${formattedDelta} (N/A %)`;
+      return;
+    }
+
+    const dir = deltaVal > 0 ? "up" : deltaVal < 0 ? "down" : "neutral";
+    const arrow = deltaVal > 0 ? "▲" : deltaVal < 0 ? "▼" : "•";
+    el.className = `delta-badge ${dir}`;
+    el.textContent = `${arrow} ${prefix}${cmp.percentChange}% (${formattedDelta})`;
+  };
+
+  const renderCharts = (rep) => {
+    if (typeof Chart === "undefined") return;
+
+    const chartTextColor = "#B8C0CA";
+    const gridColor = "rgba(197, 164, 109, 0.12)";
+    const palette = [
+      "#C5A46D",
+      "#4F86C6",
+      "#6FD18B",
+      "#E2A84B",
+      "#9B7EDE",
+      "#F08A8A",
+    ];
+
+    // Destroy previous charts cleanly
+    Object.keys(chartInstances).forEach((k) => {
+      if (chartInstances[k]) {
+        chartInstances[k].destroy();
+        chartInstances[k] = null;
+      }
+    });
+
+    const categories = rep.expenses?.categoryBreakdown || [];
+    const barLabels =
+      categories.length > 0 ? categories.map((c) => c.category) : ["No Data"];
+    const barValues =
+      categories.length > 0 ? categories.map((c) => c.total) : [0];
+
+    // 1. Monthly Expense Bar Chart
+    const barCanvas = document.getElementById("chart-expense-bar");
+    if (barCanvas) {
+      chartInstances.expenseBar = new Chart(barCanvas, {
+        type: "bar",
+        data: {
+          labels: barLabels,
+          datasets: [
+            {
+              label: "Expenses (PKR)",
+              data: barValues,
+              backgroundColor: "rgba(197, 164, 109, 0.75)",
+              borderColor: "#C5A46D",
+              borderWidth: 1,
+              borderRadius: 6,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: chartTextColor } },
+          },
+          scales: {
+            x: { ticks: { color: chartTextColor }, grid: { color: gridColor } },
+            y: {
+              beginAtZero: true,
+              ticks: { color: chartTextColor },
+              grid: { color: gridColor },
+            },
+          },
+        },
+      });
+    }
+
+    // 2. Expense Category Doughnut Chart
+    const doughnutCanvas = document.getElementById("chart-expense-doughnut");
+    if (doughnutCanvas) {
+      chartInstances.expenseDoughnut = new Chart(doughnutCanvas, {
+        type: "doughnut",
+        data: {
+          labels: barLabels,
+          datasets: [
+            {
+              data: categories.length > 0 ? barValues : [1],
+              backgroundColor:
+                categories.length > 0 ? palette : ["rgba(184, 192, 202, 0.18)"],
+              borderColor: "#101722",
+              borderWidth: 2,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { color: chartTextColor, padding: 14 },
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) =>
+                  categories.length > 0
+                    ? `${ctx.label}: PKR ${Number(ctx.raw).toLocaleString()}`
+                    : "No expenses recorded",
+              },
+            },
+          },
+        },
+      });
+    }
+
+    // 3. Internal Record Status Distribution
+    const invCanvas = document.getElementById("chart-inventory-status");
+    if (invCanvas) {
+      const inv = rep.inventory || {};
+      const invValues = [
+        inv.available || 0,
+        inv.outOfStock || 0,
+        inv.pendingVerification || 0,
+        inv.archived || 0,
+      ];
+      const hasInv = invValues.some((v) => v > 0);
+
+      chartInstances.inventoryStatus = new Chart(invCanvas, {
+        type: "doughnut",
+        data: {
+          labels: [
+            "Available",
+            "Out of Stock",
+            "Pending Verification",
+            "Archived",
+          ],
+          datasets: [
+            {
+              data: hasInv ? invValues : [1],
+              backgroundColor: hasInv
+                ? ["#6FD18B", "#F08A8A", "#C5A46D", "#8B95A5"]
+                : ["rgba(184, 192, 202, 0.18)"],
+              borderColor: "#101722",
+              borderWidth: 2,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { color: chartTextColor, padding: 14 },
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) =>
+                  hasInv
+                    ? `${ctx.label}: ${ctx.raw} records`
+                    : "No inventory records",
+              },
+            },
+          },
+        },
+      });
+    }
+
+    // 4. Yearly Overview Trend Line Chart
+    const yearlyCanvas = document.getElementById("chart-yearly-trend");
+    if (yearlyCanvas) {
+      const months = rep.yearly?.months || [];
+      chartInstances.yearlyTrend = new Chart(yearlyCanvas, {
+        type: "line",
+        data: {
+          labels: months.map((m) => m.monthLabel),
+          datasets: [
+            {
+              label: "Expenses (PKR)",
+              data: months.map((m) => m.expensesTotal),
+              borderColor: "#C5A46D",
+              backgroundColor: "rgba(197, 164, 109, 0.15)",
+              tension: 0.3,
+              fill: true,
+              yAxisID: "y",
+            },
+            {
+              label: "Messages",
+              data: months.map((m) => m.messagesCount),
+              borderColor: "#4F86C6",
+              tension: 0.3,
+              yAxisID: "y1",
+            },
+            {
+              label: "Records Added",
+              data: months.map((m) => m.recordsCount),
+              borderColor: "#6FD18B",
+              tension: 0.3,
+              yAxisID: "y1",
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { color: chartTextColor, padding: 12 },
+            },
+          },
+          scales: {
+            x: { ticks: { color: chartTextColor }, grid: { color: gridColor } },
+            y: {
+              type: "linear",
+              position: "left",
+              beginAtZero: true,
+              ticks: { color: chartTextColor },
+              grid: { color: gridColor },
+            },
+            y1: {
+              type: "linear",
+              position: "right",
+              beginAtZero: true,
+              ticks: { color: chartTextColor, stepSize: 1 },
+              grid: { drawOnChartArea: false },
+            },
+          },
+        },
+      });
+    }
+  };
+
   const applyReportsData = (rep) => {
+    currentReportData = rep;
+
     const setText = (id, val) => {
       const el = document.getElementById(id);
       if (el) el.textContent = String(val);
     };
+
     if (rep.monthLabel) {
       setText(
         "reports-month-label",
-        `Summary for ${rep.monthLabel} and overall database records.`
+        `Reporting Period: ${rep.monthLabel} • Generated ${formatDate(
+          rep.period?.generatedAt || new Date().toISOString()
+        )}`
       );
     }
+
+    // Month-to-Month Comparison
+    const cmpExp = rep.comparison?.expenses || { current: 0, previous: 0, delta: 0 };
+    const cmpMsg = rep.comparison?.messages || { current: 0, previous: 0, delta: 0 };
+    const cmpRec = rep.comparison?.records || { current: 0, previous: 0, delta: 0 };
+
+    setText(
+      "cmp-exp-current",
+      `PKR ${Number(cmpExp.current || 0).toLocaleString()}`
+    );
+    setText(
+      "cmp-exp-prev",
+      `Prev (${rep.period?.previousMonthLabel || "Last Month"}): PKR ${Number(
+        cmpExp.previous || 0
+      ).toLocaleString()}`
+    );
+    renderDeltaBadge("cmp-exp-delta", cmpExp, true);
+
+    setText("cmp-msg-current", cmpMsg.current ?? 0);
+    setText("cmp-msg-prev", `Prev: ${cmpMsg.previous ?? 0}`);
+    renderDeltaBadge("cmp-msg-delta", cmpMsg, false);
+
+    setText("cmp-rec-current", cmpRec.current ?? 0);
+    setText("cmp-rec-prev", `Prev: ${cmpRec.previous ?? 0}`);
+    renderDeltaBadge("cmp-rec-delta", cmpRec, false);
+
+    // Module Summaries
     setText("rep-msg-total", rep.inquiries?.total ?? 0);
     setText("rep-msg-unread", rep.inquiries?.unread ?? 0);
     setText("rep-msg-read", rep.inquiries?.read ?? 0);
-    setText("rep-msg-month", `This Month: ${rep.inquiries?.thisMonth ?? 0}`);
+    setText("rep-msg-archived", rep.inquiries?.archived ?? 0);
+    setText("rep-msg-month", `Selected Period: ${rep.inquiries?.thisMonth ?? 0}`);
 
     setText("rep-inv-total", rep.inventory?.total ?? 0);
     setText("rep-inv-avail", rep.inventory?.available ?? 0);
     setText("rep-inv-low", rep.inventory?.lowStock ?? 0);
     setText("rep-inv-out", rep.inventory?.outOfStock ?? 0);
-    setText("rep-inv-month", `This Month: ${rep.inventory?.thisMonth ?? 0}`);
+    setText("rep-inv-archived", rep.inventory?.archived ?? 0);
+    setText(
+      "rep-inv-month",
+      `Added: ${rep.inventory?.thisMonth ?? 0} • Updated: ${
+        rep.inventory?.updatedInPeriod ?? 0
+      }`
+    );
 
     setText(
       "rep-exp-month",
@@ -887,18 +1210,340 @@ document.addEventListener("DOMContentLoaded", () => {
 
     setText("rep-doc-total", rep.documents?.total ?? 0);
     setText("rep-doc-active", rep.documents?.active ?? 0);
-    setText("rep-doc-month", `This Month: ${rep.documents?.thisMonth ?? 0}`);
+    setText("rep-doc-month", `Selected Period: ${rep.documents?.thisMonth ?? 0}`);
+
+    // Yearly Totals Label
+    const yTotals = rep.yearly?.totals || {};
+    setText(
+      "yearly-totals-label",
+      `${rep.yearly?.year || ""} Totals — Expenses: PKR ${Number(
+        yTotals.expensesTotal || 0
+      ).toLocaleString()} • Messages: ${yTotals.messagesCount || 0} • Records: ${
+        yTotals.recordsCount || 0
+      }`
+    );
+
+    // Expense Category Breakdown Table
+    const expTbody = document.getElementById("rep-expense-tbody");
+    const breakdown = rep.expenses?.categoryBreakdown || [];
+    if (expTbody) {
+      if (breakdown.length === 0) {
+        expTbody.innerHTML = `
+          <tr>
+            <td colspan="3" class="table-empty-cell">
+              <div class="empty-state compact">
+                <i class="fa-solid fa-receipt"></i>
+                <h3>No expenses in this period</h3>
+                <p>Recorded expenses for the selected month or date range will appear here.</p>
+              </div>
+            </td>
+          </tr>`;
+      } else {
+        expTbody.innerHTML = breakdown
+          .map(
+            (row) => `
+            <tr>
+              <td><strong>${escapeHtml(row.category)}</strong></td>
+              <td>${row.count}</td>
+              <td>PKR ${Number(row.total).toLocaleString()}</td>
+            </tr>`
+          )
+          .join("");
+      }
+    }
+
+    // Activity History Table
+    const actTbody = document.getElementById("rep-activity-tbody");
+    const logs = rep.activityLogs || [];
+    if (actTbody) {
+      if (logs.length === 0) {
+        actTbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="table-empty-cell">
+              <div class="empty-state compact">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <h3>No activity logs yet</h3>
+                <p>Authorized admin actions will appear here.</p>
+              </div>
+            </td>
+          </tr>`;
+      } else {
+        actTbody.innerHTML = logs
+          .map(
+            (log) => `
+            <tr>
+              <td>${escapeHtml(formatDate(log.created_at))}</td>
+              <td>${escapeHtml(log.actor_email)}</td>
+              <td>${escapeHtml(log.action)}</td>
+              <td>${escapeHtml(log.module)}</td>
+              <td>${escapeHtml(log.details || "—")}</td>
+            </tr>`
+          )
+          .join("");
+      }
+    }
+
+    renderCharts(rep);
   };
 
   const loadReports = async () => {
     if (isPreviewMode) return;
+    if (repErrorEl) repErrorEl.textContent = "";
+    if (repLoadingEl) repLoadingEl.hidden = false;
+
+    const params = new URLSearchParams();
+    if (repMonthSelect?.value) params.set("month", repMonthSelect.value);
+    if (repYearSelect?.value) params.set("year", repYearSelect.value);
+    if (repYearlySelect?.value) params.set("yearlyYear", repYearlySelect.value);
+
+    const startVal = repStartDateInput?.value || "";
+    const endVal = repEndDateInput?.value || "";
+    if (startVal || endVal) {
+      if (!startVal || !endVal) {
+        if (repLoadingEl) repLoadingEl.hidden = true;
+        if (repErrorEl) {
+          repErrorEl.textContent =
+            "Please select both Start Date and End Date for a custom range.";
+        }
+        return;
+      }
+      if (startVal > endVal) {
+        if (repLoadingEl) repLoadingEl.hidden = true;
+        if (repErrorEl) {
+          repErrorEl.textContent = "Start Date cannot be after End Date.";
+        }
+        return;
+      }
+      params.set("startDate", startVal);
+      params.set("endDate", endVal);
+    }
+
     try {
-      const rep = await apiFetch("/dashboard/reports");
+      const rep = await apiFetch(`/dashboard/reports?${params.toString()}`);
       applyReportsData(rep);
-    } catch {
-      // Keep default zeros
+    } catch (err) {
+      if (repErrorEl) repErrorEl.textContent = err.message;
+    } finally {
+      if (repLoadingEl) repLoadingEl.hidden = true;
     }
   };
+
+  repFilterForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    loadReports();
+  });
+
+  repYearlySelect?.addEventListener("change", () => {
+    loadReports();
+  });
+
+  repClearDatesBtn?.addEventListener("click", () => {
+    if (repStartDateInput) repStartDateInput.value = "";
+    if (repEndDateInput) repEndDateInput.value = "";
+    loadReports();
+  });
+
+  // PDF Download
+  repPdfBtn?.addEventListener("click", () => {
+    if (!currentReportData) {
+      showToast("No report data loaded yet.");
+      return;
+    }
+    if (!window.jspdf?.jsPDF) {
+      showToast("PDF library not loaded. Please check your internet connection.");
+      return;
+    }
+
+    const rep = currentReportData;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+    // Header
+    doc.setFillColor(16, 23, 34);
+    doc.rect(0, 0, 210, 32, "F");
+    doc.setTextColor(197, 164, 109);
+    doc.setFontSize(18);
+    doc.text("Zain Sons Arms", 14, 14);
+    doc.setTextColor(245, 241, 232);
+    doc.setFontSize(11);
+    doc.text("Business Analytics & Monthly Report", 14, 21);
+    doc.setFontSize(9);
+    doc.setTextColor(184, 192, 202);
+    doc.text(
+      `Period: ${rep.monthLabel || "Current Month"}  |  Generated: ${new Date().toLocaleString()}`,
+      14,
+      27
+    );
+
+    let cursorY = 40;
+
+    // Factual Summary
+    doc.setTextColor(20, 20, 20);
+    doc.setFontSize(11);
+    doc.text("Executive Summary", 14, cursorY);
+    cursorY += 5;
+    doc.setFontSize(9.5);
+    doc.setTextColor(60, 60, 60);
+    const summaryText = `During ${rep.monthLabel}, Zain Sons Arms recorded ${
+      rep.expenses?.thisMonthCount || 0
+    } business expense entries totaling PKR ${Number(
+      rep.expenses?.thisMonthAmount || 0
+    ).toLocaleString()}, received ${
+      rep.inquiries?.thisMonth || 0
+    } contact messages, and logged ${
+      rep.inventory?.thisMonth || 0
+    } internal documentation records.`;
+    const wrappedSummary = doc.splitTextToSize(summaryText, 182);
+    doc.text(wrappedSummary, 14, cursorY);
+    cursorY += wrappedSummary.length * 5 + 4;
+
+    // Summary Table
+    doc.autoTable({
+      startY: cursorY,
+      head: [["Module", "Selected Period", "Overall / Breakdown"]],
+      body: [
+        [
+          "Expenses",
+          `PKR ${Number(rep.expenses?.thisMonthAmount || 0).toLocaleString()} (${
+            rep.expenses?.thisMonthCount || 0
+          } entries)`,
+          `Overall Total: PKR ${Number(
+            rep.expenses?.totalAmount || 0
+          ).toLocaleString()}`,
+        ],
+        [
+          "Contact Messages",
+          `${rep.inquiries?.thisMonth || 0} received`,
+          `Total: ${rep.inquiries?.total || 0} (Unread: ${
+            rep.inquiries?.unread || 0
+          }, Read: ${rep.inquiries?.read || 0}, Archived: ${
+            rep.inquiries?.archived || 0
+          })`,
+        ],
+        [
+          "Internal Records",
+          `${rep.inventory?.thisMonth || 0} added, ${
+            rep.inventory?.updatedInPeriod || 0
+          } updated`,
+          `Total: ${rep.inventory?.total || 0} (Available: ${
+            rep.inventory?.available || 0
+          }, Out of Stock: ${rep.inventory?.outOfStock || 0}, Archived: ${
+            rep.inventory?.archived || 0
+          })`,
+        ],
+        [
+          "Compliance Docs",
+          `${rep.documents?.thisMonth || 0} uploaded`,
+          `Total: ${rep.documents?.total || 0} (Active: ${
+            rep.documents?.active || 0
+          })`,
+        ],
+      ],
+      theme: "grid",
+      headStyles: { fillColor: [16, 23, 34], textColor: [197, 164, 109] },
+      styles: { fontSize: 8.5 },
+    });
+
+    cursorY = doc.lastAutoTable.finalY + 8;
+
+    // Expense Category Breakdown Table
+    const categories = rep.expenses?.categoryBreakdown || [];
+    doc.autoTable({
+      startY: cursorY,
+      head: [["Expense Category", "Entries", "Total Amount (PKR)"]],
+      body:
+        categories.length > 0
+          ? categories.map((c) => [
+              c.category,
+              String(c.count),
+              `PKR ${Number(c.total).toLocaleString()}`,
+            ])
+          : [["No expenses recorded in this period", "0", "PKR 0"]],
+      theme: "grid",
+      headStyles: { fillColor: [28, 41, 56], textColor: [245, 241, 232] },
+      styles: { fontSize: 8.5 },
+    });
+
+    // Embed Charts on Page 2 if space is tight
+    const barCanvas = document.getElementById("chart-expense-bar");
+    const trendCanvas = document.getElementById("chart-yearly-trend");
+    if (barCanvas && trendCanvas) {
+      doc.addPage();
+      doc.setFontSize(12);
+      doc.setTextColor(16, 23, 34);
+      doc.text("Visual Analytics", 14, 16);
+      doc.addImage(barCanvas.toDataURL("image/png"), "PNG", 14, 22, 180, 75);
+      doc.addImage(trendCanvas.toDataURL("image/png"), "PNG", 14, 106, 180, 75);
+    }
+
+    const safeFilePeriod = (rep.monthLabel || "report")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-");
+    doc.save(`zain-sons-arms-report-${safeFilePeriod}.pdf`);
+    showToast("PDF report downloaded.");
+  });
+
+  // CSV Export
+  repCsvBtn?.addEventListener("click", () => {
+    if (!currentReportData) {
+      showToast("No report data loaded yet.");
+      return;
+    }
+
+    const rep = currentReportData;
+    const csvEscape = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+
+    const rows = [
+      ["Zain Sons Arms - Monthly Business Report"],
+      ["Reporting Period", rep.monthLabel || ""],
+      ["Generated At", new Date().toISOString()],
+      [],
+      ["SUMMARY METRICS", "Value"],
+      ["Period Expenses (PKR)", rep.expenses?.thisMonthAmount ?? 0],
+      ["Period Expense Entries", rep.expenses?.thisMonthCount ?? 0],
+      ["Period Contact Messages", rep.inquiries?.thisMonth ?? 0],
+      ["Total Unread Messages", rep.inquiries?.unread ?? 0],
+      ["Period Internal Records Added", rep.inventory?.thisMonth ?? 0],
+      ["Total Internal Records", rep.inventory?.total ?? 0],
+      [],
+      ["EXPENSE CATEGORY BREAKDOWN", "Entries", "Total Amount (PKR)"],
+      ...(rep.expenses?.categoryBreakdown || []).map((c) => [
+        c.category,
+        c.count,
+        c.total,
+      ]),
+      [],
+      ["EXPENSE ITEMS IN PERIOD", "Date", "Description", "Amount (PKR)"],
+      ...(rep.expenses?.items || []).map((item) => [
+        item.category,
+        item.expenseDate,
+        item.description,
+        item.amount,
+      ]),
+    ];
+
+    const csvContent = rows
+      .map((r) => r.map(csvEscape).join(","))
+      .join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const safeFilePeriod = (rep.monthLabel || "report")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-");
+    link.href = url;
+    link.download = `zain-sons-arms-report-${safeFilePeriod}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast("CSV report exported.");
+  });
+
+  // Print Report
+  repPrintBtn?.addEventListener("click", () => {
+    window.print();
+  });
 
   /* ================= COMPLIANCE DOCUMENTS ================= */
   const docModal = document.getElementById("document-modal");

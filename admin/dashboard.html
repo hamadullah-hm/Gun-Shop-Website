@@ -560,30 +560,179 @@
 
           <!-- 5. Reports Section -->
           <section id="section-reports" class="view-section">
-            <div class="panel">
+            <!-- Report Controls & Export Toolbar -->
+            <div class="panel reports-controls-panel">
               <div class="panel-header panel-header-wrap">
                 <div>
-                  <h2>Monthly &amp; Business Reports</h2>
+                  <h2>Business Analytics &amp; Monthly Reports</h2>
                   <p class="panel-subtitle" id="reports-month-label">
-                    Database-driven summaries for the current month and overall
-                    records.
+                    Select a month, year, or custom date range to generate
+                    reports from live database records.
                   </p>
+                </div>
+                <div class="export-actions no-print">
+                  <button
+                    type="button"
+                    class="primary-btn"
+                    id="rep-pdf-btn"
+                  >
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Download PDF</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="secondary-btn"
+                    id="rep-csv-btn"
+                  >
+                    <i class="fa-solid fa-file-csv"></i>
+                    <span>Export CSV</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="secondary-btn"
+                    id="rep-print-btn"
+                  >
+                    <i class="fa-solid fa-print"></i>
+                    <span>Print Report</span>
+                  </button>
                 </div>
               </div>
 
+              <form id="report-filter-form" class="report-filters-bar no-print">
+                <div class="form-group">
+                  <label for="rep-filter-month">Month</label>
+                  <select id="rep-filter-month">
+                    <option value="1">January</option>
+                    <option value="2">February</option>
+                    <option value="3">March</option>
+                    <option value="4">April</option>
+                    <option value="5">May</option>
+                    <option value="6">June</option>
+                    <option value="7">July</option>
+                    <option value="8">August</option>
+                    <option value="9">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="rep-filter-year">Year</label>
+                  <select id="rep-filter-year"></select>
+                </div>
+
+                <div class="form-group">
+                  <label for="rep-start-date">Custom Start Date</label>
+                  <input type="date" id="rep-start-date" />
+                </div>
+
+                <div class="form-group">
+                  <label for="rep-end-date">Custom End Date</label>
+                  <input type="date" id="rep-end-date" />
+                </div>
+
+                <div class="report-filter-btns">
+                  <button
+                    type="submit"
+                    class="primary-btn"
+                    id="rep-generate-btn"
+                  >
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Generate Report</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="secondary-btn"
+                    id="rep-clear-dates-btn"
+                  >
+                    Clear Dates
+                  </button>
+                </div>
+              </form>
+
+              <div
+                id="rep-loading"
+                class="report-loading no-print"
+                hidden
+              >
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                <span>Generating report from database...</span>
+              </div>
+              <div
+                id="rep-error"
+                class="security-status error"
+                aria-live="polite"
+              ></div>
+            </div>
+
+            <!-- Month-to-Month Comparison -->
+            <div class="comparison-grid">
+              <div class="summary-card">
+                <div class="summary-card-top">
+                  <span class="summary-label">Expenses vs Previous Month</span>
+                  <div class="summary-icon">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                  </div>
+                </div>
+                <div class="summary-value" id="cmp-exp-current">PKR 0</div>
+                <div class="comparison-meta">
+                  <span id="cmp-exp-prev">Prev: PKR 0</span>
+                  <span class="delta-badge neutral" id="cmp-exp-delta">
+                    0%
+                  </span>
+                </div>
+              </div>
+
+              <div class="summary-card">
+                <div class="summary-card-top">
+                  <span class="summary-label">Messages vs Previous Month</span>
+                  <div class="summary-icon">
+                    <i class="fa-solid fa-comments"></i>
+                  </div>
+                </div>
+                <div class="summary-value" id="cmp-msg-current">0</div>
+                <div class="comparison-meta">
+                  <span id="cmp-msg-prev">Prev: 0</span>
+                  <span class="delta-badge neutral" id="cmp-msg-delta">
+                    0%
+                  </span>
+                </div>
+              </div>
+
+              <div class="summary-card">
+                <div class="summary-card-top">
+                  <span class="summary-label">Records vs Previous Month</span>
+                  <div class="summary-icon">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                  </div>
+                </div>
+                <div class="summary-value" id="cmp-rec-current">0</div>
+                <div class="comparison-meta">
+                  <span id="cmp-rec-prev">Prev: 0</span>
+                  <span class="delta-badge neutral" id="cmp-rec-delta">
+                    0%
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Module Summary Cards -->
+            <div class="panel reports-summary-panel">
               <div class="reports-grid">
                 <div class="report-card">
                   <div class="report-icon">
                     <i class="fa-solid fa-envelope-open"></i>
                   </div>
-                  <h3>Inquiries Summary</h3>
+                  <h3>Contact Message Analytics</h3>
                   <p>
                     Total: <strong id="rep-msg-total">0</strong> &bull; Unread:
                     <strong id="rep-msg-unread">0</strong> &bull; Read:
-                    <strong id="rep-msg-read">0</strong>
+                    <strong id="rep-msg-read">0</strong> &bull; Archived:
+                    <strong id="rep-msg-archived">0</strong>
                   </p>
                   <span class="status-badge" id="rep-msg-month">
-                    This Month: 0
+                    Selected Period: 0
                   </span>
                 </div>
 
@@ -591,15 +740,16 @@
                   <div class="report-icon">
                     <i class="fa-solid fa-clipboard-list"></i>
                   </div>
-                  <h3>Inventory Documentation Summary</h3>
+                  <h3>Internal Records Analytics</h3>
                   <p>
                     Total: <strong id="rep-inv-total">0</strong> &bull; Available:
                     <strong id="rep-inv-avail">0</strong> &bull; Low Stock:
                     <strong id="rep-inv-low">0</strong> &bull; Out of Stock:
-                    <strong id="rep-inv-out">0</strong>
+                    <strong id="rep-inv-out">0</strong> &bull; Archived:
+                    <strong id="rep-inv-archived">0</strong>
                   </p>
                   <span class="status-badge" id="rep-inv-month">
-                    This Month: 0
+                    Added: 0 &bull; Updated: 0
                   </span>
                 </div>
 
@@ -607,13 +757,10 @@
                   <div class="report-icon">
                     <i class="fa-solid fa-file-invoice-dollar"></i>
                   </div>
-                  <h3>Monthly Expense Summary</h3>
+                  <h3>Expense Summary</h3>
                   <p>
-                    This Month: <strong id="rep-exp-month">PKR 0</strong> (<span
-                      id="rep-exp-month-count"
-                      >0</span
-                    >
-                    entries)
+                    Selected Period: <strong id="rep-exp-month">PKR 0</strong>
+                    (<span id="rep-exp-month-count">0</span> entries)
                   </p>
                   <span class="status-badge" id="rep-exp-total">
                     Overall Total: PKR 0
@@ -624,15 +771,152 @@
                   <div class="report-icon">
                     <i class="fa-solid fa-folder-tree"></i>
                   </div>
-                  <h3>Compliance Records Summary</h3>
+                  <h3>Compliance Documents</h3>
                   <p>
                     Total Documents: <strong id="rep-doc-total">0</strong> &bull;
                     Active: <strong id="rep-doc-active">0</strong>
                   </p>
                   <span class="status-badge" id="rep-doc-month">
-                    This Month: 0
+                    Selected Period: 0
                   </span>
                 </div>
+              </div>
+            </div>
+
+            <!-- Analytics Charts -->
+            <div class="charts-grid">
+              <div class="panel chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>Monthly Expense Bar Chart</h2>
+                    <p class="panel-subtitle">
+                      Expense totals by category for the selected period.
+                    </p>
+                  </div>
+                </div>
+                <div class="chart-box">
+                  <canvas id="chart-expense-bar"></canvas>
+                </div>
+              </div>
+
+              <div class="panel chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>Expense Category Doughnut</h2>
+                    <p class="panel-subtitle">
+                      Percentage share of expenses across categories.
+                    </p>
+                  </div>
+                </div>
+                <div class="chart-box">
+                  <canvas id="chart-expense-doughnut"></canvas>
+                </div>
+              </div>
+
+              <div class="panel chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>Internal Record Status Distribution</h2>
+                    <p class="panel-subtitle">
+                      Current status breakdown of documented records.
+                    </p>
+                  </div>
+                </div>
+                <div class="chart-box">
+                  <canvas id="chart-inventory-status"></canvas>
+                </div>
+              </div>
+
+              <div class="panel chart-panel">
+                <div class="panel-header panel-header-wrap">
+                  <div>
+                    <h2>Yearly Overview &amp; Trend</h2>
+                    <p class="panel-subtitle" id="yearly-totals-label">
+                      Monthly expenses, messages, and record additions.
+                    </p>
+                  </div>
+                  <select
+                    id="rep-yearly-select"
+                    class="yearly-select no-print"
+                    aria-label="Select year for yearly overview"
+                  ></select>
+                </div>
+                <div class="chart-box">
+                  <canvas id="chart-yearly-trend"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Period Expense Breakdown Table -->
+            <div class="panel reports-table-panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Expense Category Breakdown</h2>
+                  <p class="panel-subtitle">
+                    Actual recorded expense categories for the selected period.
+                  </p>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Category</th>
+                      <th>Entries</th>
+                      <th>Total Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rep-expense-tbody">
+                    <tr>
+                      <td colspan="3" class="table-empty-cell">
+                        <div class="empty-state compact">
+                          <i class="fa-solid fa-receipt"></i>
+                          <h3>No expenses in this period</h3>
+                          <p>
+                            Recorded expenses for the selected month or date
+                            range will appear here.
+                          </p>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Authorized Admin Activity History -->
+            <div class="panel reports-table-panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Authorized Admin Activity History</h2>
+                  <p class="panel-subtitle">
+                    Recent record, expense, and document actions.
+                  </p>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date &amp; Time</th>
+                      <th>Admin</th>
+                      <th>Action</th>
+                      <th>Module</th>
+                      <th>Details</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rep-activity-tbody">
+                    <tr>
+                      <td colspan="5" class="table-empty-cell">
+                        <div class="empty-state compact">
+                          <i class="fa-solid fa-clock-rotate-left"></i>
+                          <h3>No activity logs yet</h3>
+                          <p>Authorized admin actions will appear here.</p>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           </section>
@@ -1234,6 +1518,10 @@
     <!-- UI Notice Toast -->
     <div class="toast" id="ui-toast" role="status" aria-live="polite"></div>
 
+    <!-- Chart.js & jsPDF Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
     <script src="./js/dashboard.js"></script>
   </body>
 </html>
