@@ -1,14 +1,14 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const LOCAL_API_BASE = "http://localhost:5000/api";
+  const PROD_API_BASE = "https://backend-theta-eight-18.vercel.app/api";
+
   const isLocalHost =
     window.location.protocol === "file:" ||
     window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1";
 
-  const API_BASE_URL =
-    window.ZSA_API_BASE ||
-    (isLocalHost
-      ? "http://localhost:5000/api"
-      : "https://backend-theta-eight-18.vercel.app/api");
+  let activeApiBase =
+    window.ZSA_API_BASE || (isLocalHost ? LOCAL_API_BASE : PROD_API_BASE);
   let authToken = sessionStorage.getItem("zsa_admin_token");
   let adminEmail = sessionStorage.getItem("zsa_admin_email") || "Administrator";
 
@@ -69,14 +69,26 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const apiFetch = async (path, options = {}) => {
-    const res = await fetch(`${API_BASE_URL}${path}`, {
+    const requestInit = {
       ...options,
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${authToken}`,
         ...(options.headers || {}),
       },
-    });
+    };
+
+    let res;
+    try {
+      res = await fetch(`${activeApiBase}${path}`, requestInit);
+    } catch (err) {
+      if (!window.ZSA_API_BASE && activeApiBase === LOCAL_API_BASE) {
+        activeApiBase = PROD_API_BASE;
+        res = await fetch(`${activeApiBase}${path}`, requestInit);
+      } else {
+        throw err;
+      }
+    }
 
     if (res.status === 401) {
       sessionStorage.removeItem("zsa_admin_token");

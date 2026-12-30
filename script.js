@@ -112,16 +112,28 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Escape") closeModal();
   });
 
+  const LOCAL_API_BASE = "http://localhost:5000/api";
+  const PROD_API_BASE = "https://backend-theta-eight-18.vercel.app/api";
+
   const isLocalHost =
     window.location.protocol === "file:" ||
     window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1";
 
-  const API_BASE_URL =
-    window.ZSA_API_BASE ||
-    (isLocalHost
-      ? "http://localhost:5000/api"
-      : "https://backend-theta-eight-18.vercel.app/api");
+  const apiRequest = async (path, options) => {
+    if (window.ZSA_API_BASE) {
+      return fetch(`${window.ZSA_API_BASE}${path}`, options);
+    }
+    if (!isLocalHost) {
+      return fetch(`${PROD_API_BASE}${path}`, options);
+    }
+    try {
+      return await fetch(`${LOCAL_API_BASE}${path}`, options);
+    } catch {
+      // Fall back to live Vercel backend if local server is not running
+      return fetch(`${PROD_API_BASE}${path}`, options);
+    }
+  };
 
   adminForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -135,7 +147,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      const response = await fetch(`${API_BASE_URL}/admin/login`, {
+      const response = await apiRequest("/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -178,7 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      const response = await fetch(`${API_BASE_URL}/contact`, {
+      const response = await apiRequest("/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, subject, message }),
