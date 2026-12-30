@@ -101,11 +101,15 @@
             </div>
           </div>
 
+          <a href="../index.html" class="view-site-btn">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>View Website</span>
+          </a>
+
           <button
             type="button"
             class="logout-btn"
             id="logout-btn"
-            data-ui-notice="Authentication is not connected yet."
           >
             <i class="fa-solid fa-right-from-bracket"></i>
             <span>Logout</span>
@@ -134,9 +138,12 @@
               <i class="fa-solid fa-magnifying-glass"></i>
               <input
                 type="search"
+                id="dashboard-search"
                 placeholder="Search records..."
-                aria-label="Search records (UI only)"
+                aria-label="Search dashboard records"
+                autocomplete="off"
               />
+              <div class="search-dropdown" id="search-dropdown" hidden></div>
             </div>
 
             <div class="notification-wrap">

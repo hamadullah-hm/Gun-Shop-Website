@@ -797,9 +797,12 @@ document.addEventListener("DOMContentLoaded", () => {
     expenseModal?.setAttribute("aria-hidden", "true");
   };
 
+  let allExpenses = [];
+
   const loadExpenses = async () => {
     try {
       const expenses = await apiFetch("/expenses");
+      allExpenses = expenses || [];
       const tbody = document.querySelector("#section-expenses tbody");
       if (!tbody) return;
 
@@ -1610,11 +1613,14 @@ document.addEventListener("DOMContentLoaded", () => {
       .join("");
   };
 
+  let allDocuments = [];
+
   const loadDocuments = async () => {
     if (isPreviewMode) return;
     try {
       const docs = await apiFetch("/documents");
-      renderDocumentsTable(docs);
+      allDocuments = docs || [];
+      renderDocumentsTable(allDocuments);
     } catch {
       // Keep empty state
     }
@@ -1872,6 +1878,132 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  /* ================= GLOBAL DASHBOARD SEARCH ================= */
+  const dashboardSearchInput = document.getElementById("dashboard-search");
+  const searchDropdown = document.getElementById("search-dropdown");
+
+  const filterVisibleTableRows = (query) => {
+    const q = query.toLowerCase();
+    document.querySelectorAll(".view-section .data-table tbody").forEach((tbody) => {
+      const rows = tbody.querySelectorAll("tr");
+      rows.forEach((row) => {
+        if (row.querySelector(".table-empty-cell")) return;
+        const text = (row.textContent || "").toLowerCase();
+        row.style.display = !q || text.includes(q) ? "" : "none";
+      });
+    });
+  };
+
+  const renderGlobalSearchResults = (query) => {
+    if (!searchDropdown) return;
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      searchDropdown.hidden = true;
+      searchDropdown.innerHTML = "";
+      return;
+    }
+
+    const matches = [];
+
+    inventoryRecords.forEach((rec, idx) => {
+      const hay = `${rec.record_id} ${rec.item_name} ${rec.serial} ${rec.category} ${rec.status}`.toLowerCase();
+      if (hay.includes(q)) {
+        matches.push({
+          title: `${rec.record_id} — ${rec.item_name}`,
+          meta: `Inventory • ${rec.category} • ${rec.status}`,
+          section: "inventory",
+          onSelect: () => openInventoryModal(idx),
+        });
+      }
+    });
+
+    allMessages.forEach((msg) => {
+      const hay = `${msg.name} ${msg.email} ${msg.subject} ${msg.message}`.toLowerCase();
+      if (hay.includes(q)) {
+        matches.push({
+          title: `${msg.name} — ${msg.subject}`,
+          meta: `Message • ${msg.email} • ${msg.status}`,
+          section: "messages",
+          onSelect: () => openMessageModal(msg),
+        });
+      }
+    });
+
+    allExpenses.forEach((exp) => {
+      const hay = `${exp.category} ${exp.description} ${exp.expense_date}`.toLowerCase();
+      if (hay.includes(q)) {
+        matches.push({
+          title: `${exp.category} — PKR ${Number(exp.amount || 0).toLocaleString()}`,
+          meta: `Expense • ${exp.expense_date} • ${exp.description}`,
+          section: "expenses",
+        });
+      }
+    });
+
+    allDocuments.forEach((doc) => {
+      const hay = `${doc.document_name} ${doc.document_category} ${doc.document_status}`.toLowerCase();
+      if (hay.includes(q)) {
+        matches.push({
+          title: doc.document_name,
+          meta: `Document • ${doc.document_category} • ${doc.document_status}`,
+          section: "compliance",
+        });
+      }
+    });
+
+    if (matches.length === 0) {
+      searchDropdown.innerHTML =
+        '<div class="search-empty">No matching records found.</div>';
+      searchDropdown.hidden = false;
+      return;
+    }
+
+    searchDropdown.innerHTML = matches
+      .slice(0, 8)
+      .map(
+        (m, idx) => `
+        <button type="button" class="search-result-item" data-search-idx="${idx}">
+          <span class="search-result-title">${escapeHtml(m.title)}</span>
+          <span class="search-result-meta">${escapeHtml(m.meta)}</span>
+        </button>`
+      )
+      .join("");
+    searchDropdown.hidden = false;
+
+    searchDropdown.querySelectorAll("[data-search-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = matches[Number(btn.getAttribute("data-search-idx"))];
+        if (!item) return;
+        searchDropdown.hidden = true;
+        document.querySelector(`[data-section="${item.section}"]`)?.click();
+        if (typeof item.onSelect === "function") {
+          item.onSelect();
+        }
+      });
+    });
+  };
+
+  dashboardSearchInput?.addEventListener("input", (e) => {
+    const val = e.target.value || "";
+    filterVisibleTableRows(val);
+    renderGlobalSearchResults(val);
+  });
+
+  dashboardSearchInput?.addEventListener("focus", (e) => {
+    const val = e.target.value || "";
+    if (val.trim()) renderGlobalSearchResults(val);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (
+      searchDropdown &&
+      !searchDropdown.hidden &&
+      !e.target.closest(".header-search")
+    ) {
+      searchDropdown.hidden = true;
+    }
+  });
+
   /* ================= ESCAPE KEY & LOGOUT ================= */
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
@@ -1880,6 +2012,7 @@ document.addEventListener("DOMContentLoaded", () => {
       closeMessageModal();
       closeDocModal();
       notifDropdown?.classList.remove("open");
+      if (searchDropdown) searchDropdown.hidden = true;
     }
   });
 
