@@ -82,6 +82,53 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  /* ================= FAQ ACCORDION ================= */
+  document.querySelectorAll(".faq-question").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = btn.closest(".faq-item");
+      if (!item) return;
+      const isOpen = item.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(isOpen));
+    });
+  });
+
+  /* ================= GALLERY LIGHTBOX ================= */
+  const lightbox = document.getElementById("gallery-lightbox");
+  const lightboxImg = document.getElementById("lightbox-img");
+  const lightboxTag = document.getElementById("lightbox-tag");
+  const lightboxTitle = document.getElementById("lightbox-title");
+  const lightboxClose = document.getElementById("lightbox-close");
+
+  const closeLightbox = () => {
+    lightbox?.classList.remove("open");
+    lightbox?.setAttribute("aria-hidden", "true");
+  };
+
+  document.querySelectorAll(".gallery-item").forEach((card) => {
+    card.addEventListener("click", () => {
+      if (!lightbox) return;
+      const img = card.querySelector("img");
+      const tag = card.querySelector(".gallery-overlay span")?.textContent || "";
+      const title = card.querySelector(".gallery-overlay h4")?.textContent || "";
+      if (lightboxImg && img) {
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt || title;
+      }
+      if (lightboxTag) lightboxTag.textContent = tag;
+      if (lightboxTitle) lightboxTitle.textContent = title;
+      lightbox.classList.add("open");
+      lightbox.setAttribute("aria-hidden", "false");
+    });
+  });
+
+  lightboxClose?.addEventListener("click", closeLightbox);
+  lightbox?.addEventListener("click", (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeLightbox();
+  });
+
   /* ================= ADMIN LOGIN MODAL ================= */
   const adminModal = document.getElementById("admin-modal");
   const modalClose = document.getElementById("modal-close");

@@ -1559,6 +1559,257 @@ img {
   box-shadow: 0 12px 30px rgba(212, 180, 106, 0.35);
 }
 
+/*------------------FAQ Section------------------------*/
+#faq {
+  background-color: #0b0c0e;
+  padding: 100px 0;
+}
+
+.faq-list {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.faq-item {
+  background-color: #13171f;
+  border: 1px solid rgba(197, 164, 109, 0.22);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.3s ease;
+}
+
+.faq-item.open {
+  border-color: rgba(212, 180, 106, 0.65);
+}
+
+.faq-question {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 20px 24px;
+  color: var(--text-light);
+  font-family: inherit;
+  font-size: 1.02rem;
+  font-weight: 600;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.faq-question:hover,
+.faq-item.open .faq-question {
+  color: var(--gold-bright);
+}
+
+.faq-question i {
+  font-size: 14px;
+  color: var(--gold);
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.faq-item.open .faq-question i {
+  transform: rotate(180deg);
+}
+
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+}
+
+.faq-item.open .faq-answer {
+  max-height: 240px;
+}
+
+.faq-answer p {
+  padding: 0 24px 20px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+/*------------------Google Maps Card------------------------*/
+.map-card {
+  margin-top: 36px;
+  background-color: #141820;
+  border: 1px solid rgba(197, 164, 109, 0.25);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.map-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 24px;
+  border-bottom: 1px solid rgba(197, 164, 109, 0.16);
+}
+
+.map-header i {
+  font-size: 22px;
+  color: var(--gold-bright);
+  flex-shrink: 0;
+}
+
+.map-header h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-light);
+}
+
+.map-header p {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.map-frame-wrap iframe {
+  width: 100%;
+  height: 300px;
+  border: 0;
+  display: block;
+  filter: grayscale(15%) contrast(1.05);
+}
+
+/*------------------Floating WhatsApp Button------------------------*/
+.whatsapp-float {
+  position: fixed;
+  left: 26px;
+  bottom: 26px;
+  z-index: 1500;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background-color: #1e9e52;
+  color: #ffffff;
+  font-size: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+}
+
+.whatsapp-float:hover {
+  background-color: #25b861;
+  transform: translateY(-4px) scale(1.04);
+  box-shadow: 0 14px 30px rgba(37, 211, 102, 0.35);
+}
+
+/*------------------Gallery Lightbox Modal------------------------*/
+.gallery-item {
+  cursor: pointer;
+}
+
+.gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  background-color: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.gallery-lightbox.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lightbox-box {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  background-color: #13171f;
+  border: 1px solid rgba(197, 164, 109, 0.45);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 10;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: rgba(11, 12, 14, 0.8);
+  border: 1px solid rgba(197, 164, 109, 0.45);
+  color: var(--text-light);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lightbox-close:hover {
+  color: var(--gold-bright);
+}
+
+.lightbox-box img {
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  background-color: #0b0c0e;
+}
+
+.lightbox-caption {
+  padding: 16px 22px;
+  border-top: 1px solid rgba(197, 164, 109, 0.2);
+}
+
+.lightbox-caption span {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+.lightbox-caption h4 {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.25rem;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+@media (max-width: 600px) {
+  #faq {
+    padding: 70px 0;
+  }
+
+  .faq-question {
+    padding: 16px 18px;
+    font-size: 0.95rem;
+  }
+
+  .faq-answer p {
+    padding: 0 18px 18px;
+  }
+
+  .whatsapp-float {
+    left: 16px;
+    bottom: 16px;
+    width: 46px;
+    height: 46px;
+    font-size: 23px;
+  }
+}
+
 /*------------------Admin Login Modal------------------------*/
 .admin-modal {
   position: fixed;
