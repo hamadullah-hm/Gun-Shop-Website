@@ -1893,6 +1893,35 @@ img {
   margin-top: 6px;
 }
 
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrap input {
+  padding-right: 44px;
+}
+
+.toggle-password-btn {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.25s ease;
+}
+
+.toggle-password-btn:hover {
+  color: var(--gold-bright);
+}
+
 /*------------------Responsive Rules for New Sections------------------------*/
 @media (max-width: 992px) {
   .gallery-grid {

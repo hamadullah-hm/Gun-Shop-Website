@@ -135,6 +135,24 @@ document.addEventListener("DOMContentLoaded", () => {
   const admBtns = document.querySelectorAll("#adm-btn, #adm-btn-desktop");
   const adminForm = document.getElementById("admin-login-form");
   const adminStatus = document.getElementById("admin-status");
+  const toggleAdminPassBtn = document.getElementById("toggle-admin-pass");
+  const adminPassInput = document.getElementById("admin-pass");
+
+  toggleAdminPassBtn?.addEventListener("click", () => {
+    if (!adminPassInput) return;
+    const isHidden = adminPassInput.type === "password";
+    adminPassInput.type = isHidden ? "text" : "password";
+    toggleAdminPassBtn.setAttribute(
+      "aria-label",
+      isHidden ? "Hide password" : "Show password"
+    );
+    const icon = toggleAdminPassBtn.querySelector("i");
+    if (icon) {
+      icon.className = isHidden
+        ? "fa-regular fa-eye-slash"
+        : "fa-regular fa-eye";
+    }
+  });
 
   const openModal = () => {
     if (!adminModal) return;
